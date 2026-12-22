@@ -1,0 +1,31 @@
+# quick-order
+
+快捷訂餐: one card per restaurant he orders from (open now or not, a call button, the shop's own online-order page, menu, map). A static PWA built like currency-converter: no build and no npm packages; `index.html` (HTML, CSS, page JS), `hours.js` (opening-hours logic), `stores.js` (the shop list, the one file he edits), `sw.js` (offline), `manifest.webmanifest`, `icons/`. GitHub Pages publishes `main` to https://kelvinlifu.github.io/quick-order/. Not one of the personal apps (no hub, no SQLite, no PIN).
+
+## Working with the user
+
+- Reply in Traditional Chinese; UI text is Traditional Chinese.
+- Open changes as a PR; merging publishes them (Pages redeploys `main`), so merge when the user says so.
+- Shop data only from the shop's own site, its official store finder, or its Google Maps listing; note where each fact came from in the PR. No personal data (his address etc.) on the page: it is public.
+
+## Writing code
+
+- Simplest thing that works; surgical changes in the surrounding style (ES5 `var` and `function`, IIFEs, `$()` for `getElementById`).
+- `hours.js` and `stores.js` are plain scripts that also export through `module.exports`, so the tests read them with `require()`.
+
+## Testing
+
+`npm test` (node:test, no dependencies): `test/hours.test.mjs` checks open / closing soon / break / closed / next opening, hours past midnight, Taiwan time on a phone set to another zone, and that every shop in `stores.js` is complete (phone, https links, hours that parse).
+
+## Design
+
+- `stores.js`: `name`, `branch`, `phone`, `hours` (one string for every day, or seven from Sunday; spans like `"11:30-13:00, 17:30-20:00"`; `"休息"` for a day off; an end before its start runs past midnight), `order` / `menu` (`{ url, label }`), `map`, `links`, `note`. Only https links are shown.
+- Status is worked out in Taiwan time (UTC+8, no daylight saving) whatever the phone's zone: 營業中・HH:MM 打烊; 快打烊 in the last 30 minutes; 休息中 between two spans of the same day; 已打烊・今天 / 明天 / 週X HH:MM 開. Refreshed every minute and when the page comes back.
+- Cards are sorted open first (營業中 / 快打烊), then unknown, 休息中, 已打烊; ties keep the `stores.js` order.
+- 我的常點: one free-text note per shop in `localStorage` key `quick-order-v1` = `{ notes: { "店名|分店": text } }`, written in place on the card (存起來 / 取消); the every-minute redraw waits while a note is being written. Empty text deletes the note.
+- Call buttons dial `tel:+886…` (leading 0 dropped) so they work on a phone set to another country.
+- Look: 夜空玻璃 like currency-converter (always dark, deep-blue gradient, frosted-glass cards), this tool's own colour orange `#ff7a3d`, system fonts only.
+
+## Releasing
+
+`sw.js` serves network-first with a 3-second fallback to the cache. Bump `CACHE` in `sw.js` when the cached files change (any change to `stores.js` too). `activate` drops only caches named `quick-order-…`: other apps share the kelvinlifu.github.io origin.

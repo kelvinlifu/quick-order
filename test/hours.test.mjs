@@ -1,0 +1,66 @@
+// The opening-hours logic (hours.js) and the shop list (stores.js), in plain node: `npm test`, no dependencies.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const Hours = require("../hours.js");
+const STORES = require("../stores.js");
+
+const at = (local) => new Date(`${local}+08:00`);   // a Taiwan local time
+const LUNCH_DINNER = "11:30-13:00, 17:30-20:00";
+const TOUNG = [LUNCH_DINNER, LUNCH_DINNER, LUNCH_DINNER, LUNCH_DINNER, LUNCH_DINNER, LUNCH_DINNER, "休息"];   // closed on Saturday
+// 2026-12-21 is a Monday; 12-26 a Saturday; 12-27 a Sunday.
+
+test("open, closing soon, and closing time", () => {
+  assert.equal(Hours.status("11:15-21:30", at("2026-12-22T12:00")).text, "營業中・21:30 打烊");
+  assert.equal(Hours.status("11:15-21:30", at("2026-12-22T21:05")).text, "快打烊・21:30 打烊");
+  assert.equal(Hours.status("11:15-21:30", at("2026-12-22T21:05")).state, "soon");
+  assert.equal(Hours.status("11:15-21:30", at("2026-12-22T21:30")).state, "closed");
+});
+
+test("before opening, between two spans, after closing", () => {
+  assert.equal(Hours.status(TOUNG, at("2026-12-22T09:00")).text, "已打烊・今天 11:30 開");
+  assert.equal(Hours.status(TOUNG, at("2026-12-22T14:00")).text, "休息中・今天 17:30 開");
+  assert.equal(Hours.status(TOUNG, at("2026-12-22T20:30")).text, "已打烊・明天 11:30 開");
+});
+
+test("a day off is skipped", () => {
+  assert.equal(Hours.status(TOUNG, at("2026-12-25T20:30")).text, "已打烊・週日 11:30 開");   // Friday night: Saturday closed
+  assert.equal(Hours.status(TOUNG, at("2026-12-26T12:00")).text, "已打烊・明天 11:30 開");   // Saturday
+});
+
+test("hours past midnight", () => {
+  assert.equal(Hours.status("18:00-02:00", at("2026-12-22T01:00")).text, "營業中・2:00 打烊");
+  assert.equal(Hours.status("18:00-02:00", at("2026-12-22T23:00")).text, "營業中・2:00 打烊");
+  assert.equal(Hours.status("18:00-02:00", at("2026-12-22T03:00")).text, "已打烊・今天 18:00 開");
+});
+
+test("Taiwan time whatever the phone's time zone", () => {
+  // 04:00 UTC is noon in Taiwan.
+  assert.equal(Hours.status("11:00-20:00", new Date("2026-12-22T04:00:00Z")).state, "open");
+});
+
+test("describe", () => {
+  assert.equal(Hours.describe("11:00-20:00"), "每天 11:00–20:00");
+  assert.equal(Hours.describe(TOUNG), "週一到週五 11:30–13:00、17:30–20:00；週六 休息；週日 11:30–13:00、17:30–20:00");
+});
+
+test("bad hours are reported, no hours is unknown", () => {
+  assert.throws(() => Hours.status("11點到8點", new Date()));
+  assert.throws(() => Hours.status(["11:00-20:00"], new Date()));
+  assert.equal(Hours.status(undefined, new Date()).state, "unknown");
+});
+
+test("every shop in stores.js is complete", () => {
+  assert.ok(STORES.length > 0);
+  for (const s of STORES) {
+    assert.ok(s.name, "name");
+    assert.match(s.phone, /^[\d\-+ ()]{8,}$/, `${s.name} phone`);
+    Hours.week(s.hours);
+    for (const l of [s.order, s.menu, ...(s.links ?? [])].filter(Boolean)) {
+      assert.match(l.url, /^https:\/\//, `${s.name} ${l.label}`);
+      assert.ok(l.label, `${s.name} link label`);
+    }
+    if (s.map) assert.match(s.map, /^https:\/\//);
+  }
+});
