@@ -88,6 +88,18 @@ h2 small { display: block; font-size: .82rem; font-weight: 400; color: var(--mut
 .rev ul.pts { margin: 0; padding-inline-start: 1.2em; color: var(--muted); }
 .rev small { color: var(--muted); font-size: .75rem; }
 .rev b { font-size: .8rem; color: var(--accent); }
+details.fmenu { border-top: 1px solid var(--line); padding-top: 4px; }
+details.fmenu > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: 46px; font-weight: 700; }
+details.fmenu > summary::-webkit-details-marker { display: none; }
+details.fmenu > summary::after { content: "＋"; color: var(--muted); }
+details.fmenu[open] > summary::after { content: "－"; }
+details.fmenu > summary span { font-weight: 400; color: var(--muted); font-size: .85rem; margin-inline-start: 6px; }
+.fmenu h3 { font-size: .9rem; margin: 10px 0 2px; color: var(--accent); }
+.fmenu h3 small { font-weight: 400; color: var(--muted); margin-inline-start: 6px; }
+.fmenu ul { list-style: none; margin: 0; padding: 0; }
+.fmenu li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid rgba(255, 255, 255, .06); font-size: .95rem; }
+.fmenu li b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.fmenu .src { display: block; margin-top: 8px; font-size: .75rem; color: var(--muted); }
 .foot { font-size: .8rem; color: var(--muted); padding: 0 6px; display: flex; flex-direction: column; gap: 4px; }
 .err { color: #ff8a6b; }
 :focus-visible { outline: 3px solid #ffb400; outline-offset: 2px; }
@@ -166,6 +178,23 @@ h2 small { display: block; font-size: .82rem; font-weight: 400; color: var(--mut
       (date ? "・" + (+date[1]) + "/" + (+date[2]) + " 整理" : "") + "</small></div>";
   }
 
+  // 看菜單: the shop's menu, folded into the card. Which cards are open is remembered across the every-minute redraw.
+  var openMenus = {};
+  function fullMenu(s) {
+    var m = s.fullMenu;
+    if (!m || !Array.isArray(m.sections) || !m.sections.length) return "";
+    var k = keyOf(s), n = 0;
+    var body = m.sections.map(function (sec) {
+      var items = sec.items || [];
+      n += items.length;
+      return "<h3>" + esc(sec.name) + (sec.note ? "<small>" + esc(sec.note) + "</small>" : "") + "</h3><ul>" +
+        items.map(function (it) { return "<li><span>" + esc(it[0]) + "</span>" + (it[1] ? "<b>$" + esc(it[1]) + "</b>" : "") + "</li>"; }).join("") + "</ul>";
+    }).join("");
+    var d = m.date ? String(m.date).split("-") : null;
+    return '<details class="fmenu" data-k="' + esc(k) + '"' + (openMenus[k] ? " open" : "") + "><summary>看菜單<span>" + n + " 項</span></summary>" + body +
+      '<span class="src">' + esc(m.source || "") + (d ? "・" + (+d[1]) + "/" + (+d[2]) + " 整理" : "") + "</span></details>";
+  }
+
   var RANK = { open: 0, soon: 0, unknown: 1, "break": 2, closed: 3 };
 
   function statusOf(s, now) {
@@ -189,7 +218,7 @@ h2 small { display: block; font-size: .82rem; font-weight: 400; color: var(--mut
         button("", "menu", s.menu, "看菜單") +
         button("", "map", s.map && { url: s.map, label: "地圖" }) +
         (s.links || []).map(function (l) { return button("", "link", l, "連結"); }).join("") +
-      "</div></section>";
+      "</div>" + fullMenu(s) + "</section>";
   }
 
   function render() {
@@ -228,6 +257,11 @@ h2 small { display: block; font-size: .82rem; font-weight: 400; color: var(--mut
     if (!editing) render(); else $("openOnly").setAttribute("aria-pressed", String(memo.openOnly));
   });
   function alertLine() { $("warn").hidden = false; }
+
+  $("list").addEventListener("toggle", function (e) {
+    var d = e.target;
+    if (d.classList && d.classList.contains("fmenu")) { var k = d.getAttribute("data-k"); if (d.open) openMenus[k] = true; else delete openMenus[k]; }
+  }, true);
 
   render();
   setInterval(tick, 60e3);
