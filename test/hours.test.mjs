@@ -62,5 +62,8 @@ test("every shop in stores.js is complete", () => {
       assert.ok(l.label, `${s.name} link label`);
     }
     if (s.map) assert.match(s.map, /^https:\/\//);
+    if (s.reviews) {
+      for (const k of ["dishes", "notes"]) if (s.reviews[k]) assert.ok(s.reviews[k].every((x) => typeof x === "string" && x.length <= 30), `${s.name} reviews.${k}`);
+    }
   }
 });
