@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1220">
+<meta name="description" content="常吃的店一頁看完：營業中沒、一鍵打電話、直接開線上點餐">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="快捷訂餐">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>快捷訂餐</title>
+<style>
+/* One card per shop: open or not, call, order online, menu. The shops live in stores.js.
+   Look: 夜空玻璃, same as 匯率換算機 and the 作品總覽 page: always dark, a deep-blue gradient, frosted-glass cards; this tool's own colour is orange. */
+:root {
+  --ground: #070b14; --panel: rgba(255, 255, 255, .08); --field: rgba(255, 255, 255, .1); --ink: #f2f5fa; --muted: #9fb0c8; --line: rgba(255, 255, 255, .12);
+  --brand: #ff7a3d; --accent: #ffb08a; --open: #5ee6a0; --soon: #ffd166; --shut: #9fb0c8;
+  --font: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--ground); }
+body {
+  margin: 0; min-height: 100vh; color: var(--ink); font-family: var(--font); font-size: 15px; line-height: 1.5;
+  background: radial-gradient(120% 60% at 15% 0%, #1d3a6b 0%, #0b1220 58%, #070b14 100%) fixed, var(--ground);
+}
+.wrap {
+  max-width: 560px; margin: 0 auto;
+  padding: max(20px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(40px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+  display: flex; flex-direction: column; gap: 16px;
+}
+header { display: flex; align-items: center; gap: 12px; }
+.ico { width: 44px; height: 44px; flex: none; border-radius: 30%; background: var(--brand); color: #fff; padding: 9px; box-shadow: 0 8px 18px rgba(0, 0, 0, .35); }
+.ico svg { display: block; width: 100%; height: 100%; }
+h1 { font-size: 1.3rem; margin: 0; letter-spacing: .02em; line-height: 1.2; }
+main { display: flex; flex-direction: column; gap: 16px; }
+.card {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 10px;
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+.card.shut { opacity: .78; }
+.top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
+h2 { font-size: 1.2rem; margin: 0; line-height: 1.3; }
+h2 small { display: block; font-size: .82rem; font-weight: 400; color: var(--muted); }
+.pill { flex: none; font-size: .82rem; font-weight: 700; padding: 3px 10px; border-radius: 99px; white-space: nowrap; background: rgba(255, 255, 255, .08); color: var(--shut); }
+.pill::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: currentColor; margin-right: 6px; vertical-align: 1px; }
+.pill.open { color: var(--open); background: rgba(94, 230, 160, .12); }
+.pill.soon { color: var(--soon); background: rgba(255, 209, 102, .12); }
+.hours, .note { margin: 0; font-size: .85rem; color: var(--muted); }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.btns a {
+  flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 0 14px;
+  border-radius: 14px; background: var(--field); color: var(--ink); text-decoration: none; font-weight: 700; font-size: .95rem; text-align: center;
+}
+.btns a.call { flex-basis: 100%; background: var(--brand); color: #fff; font-size: 1.05rem; }
+.btns a.call span { font-weight: 400; opacity: .9; font-variant-numeric: tabular-nums; }
+.btns a:active { filter: brightness(1.2); }
+.btns svg { width: 18px; height: 18px; flex: none; }
+.mine { display: flex; align-items: flex-start; gap: 8px; font-size: .9rem; background: rgba(255, 176, 138, .1); border-radius: 12px; padding: 8px 10px; }
+.mine b { flex: none; color: var(--accent); }
+.mine span { flex: 1; white-space: pre-wrap; overflow-wrap: anywhere; }
+.mine button, .edit button, .addmine {
+  font: inherit; font-size: .85rem; font-weight: 600; min-height: 36px; padding: 0 12px; border-radius: 99px; border: none; cursor: pointer; background: rgba(255, 255, 255, .12); color: var(--ink);
+}
+.mine button { flex: none; min-height: 30px; margin: -3px -4px -3px 0; }
+.addmine { align-self: flex-start; background: none; color: var(--accent); padding: 0 4px; }
+.edit { display: flex; flex-direction: column; gap: 8px; }
+.edit textarea { font: inherit; font-size: 16px; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; min-height: 70px; resize: vertical; }
+.edit div { display: flex; gap: 8px; justify-content: flex-end; }
+.edit button.save { background: #fff; color: #0b1220; font-weight: 800; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; }
+.bar button {
+  font: inherit; font-size: .92rem; font-weight: 700; min-height: 44px; padding: 0 16px; border-radius: 99px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+.bar button[aria-pressed="true"] { background: #fff; color: #0b1220; border-color: #fff; }
+.empty { margin: 0; text-align: center; color: var(--muted); font-size: .9rem; }
+.empty button { font: inherit; background: none; border: none; color: var(--accent); font-weight: 700; cursor: pointer; min-height: 44px; }
+.foot { font-size: .8rem; color: var(--muted); padding: 0 6px; display: flex; flex-direction: column; gap: 4px; }
+.err { color: #ff8a6b; }
+:focus-visible { outline: 3px solid #ffb400; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M7 20h10"/><path d="M14 9 20 3M11 9l5-6"/></svg></span>
+    <h1>快捷訂餐</h1>
+  </header>
+
+  <div class="bar"><button type="button" id="openOnly" aria-pressed="false">只看營業中</button></div>
+  <p class="err" id="warn" hidden>這個瀏覽器不讓網頁存資料，關掉頁面後剛剛存的設定和常點會不見。</p>
+  <main id="list" aria-live="off"></main>
+
+  <div class="foot">
+    <span>營業中的店排在前面；按「只看營業中」會把沒開的店先藏起來。營業時間每分鐘更新一次，以台灣時間算；店家臨時公休不會知道，以店家公告為準。</span>
+    <span>「我的常點」和「只看營業中」只存在這支手機的瀏覽器裡，不會上傳。</span>
+    <span>要加店或改資料：改 stores.js 這個檔案。</span>
+  </div>
+</div>
+
+<script src="hours.js"></script>
+<script src="stores.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var ICONS = {
+    call: '<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+    order: '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18M16 10a4 4 0 0 1-8 0"/>',
+    menu: '<path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/>',
+    map: '<path d="M12 21s-7-6.3-7-12a7 7 0 0 1 14 0c0 5.7-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+    link: '<path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/>'
+  };
+
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return "&#" + c.charCodeAt(0) + ";"; }); }
+  function safeUrl(u) { return /^https:\/\//.test(u) ? u : ""; }
+  function svg(name) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICONS[name] + "</svg>"; }
+  // "03-579-5338" -> "+88635795338": Taiwan numbers without the leading 0, so the link also works on a phone set to another country.
+  function tel(p) { var d = String(p).replace(/[^\d+]/g, ""); return d.charAt(0) === "+" ? d : "+886" + d.replace(/^0/, ""); }
+  function button(cls, icon, link, extra) {
+    var url = link && safeUrl(link.url);
+    if (!url) return "";
+    return '<a class="' + cls + '" href="' + esc(url) + '" target="_blank" rel="noopener">' + svg(icon) + esc(link.label || extra) + "</a>";
+  }
+
+  // 我的常點: one note per shop, kept in this browser only.
+  var KEY = "quick-order-v1";   // { notes: { "店名|分店": "text" }, openOnly: bool }
+  function read() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
+  var memo = read(); if (!memo.notes || typeof memo.notes !== "object") memo.notes = {};
+  memo.openOnly = memo.openOnly === true;
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(memo)); return true; } catch (e) { return false; } }
+  function keyOf(s) { return s.name + "|" + (s.branch || ""); }
+  var editing = null;           // the shop whose note is being written; the page isn't redrawn meanwhile
+
+  function mine(s) {
+    var k = keyOf(s), text = memo.notes[k] || "";
+    if (editing === k) {
+      return '<div class="edit"><textarea id="noteText" aria-label="' + esc(s.name) + ' 我的常點" placeholder="例如：鍋貼10顆、酸辣湯；不要香菜">' + esc(text) + '</textarea>' +
+        '<div><button type="button" data-act="cancel">取消</button><button type="button" class="save" data-act="save" data-k="' + esc(k) + '">存起來</button></div></div>';
+    }
+    if (text) return '<div class="mine"><b>我的常點</b><span>' + esc(text) + '</span><button type="button" data-act="edit" data-k="' + esc(k) + '">改</button></div>';
+    return '<button type="button" class="addmine" data-act="edit" data-k="' + esc(k) + '">＋ 記下我常點的</button>';
+  }
+
+  var RANK = { open: 0, soon: 0, unknown: 1, "break": 2, closed: 3 };
+
+  function statusOf(s, now) {
+    try { return { st: Hours.status(s.hours, now), desc: Hours.describe(s.hours) }; }
+    catch (e) { return { st: { state: "unknown", text: "營業時間寫法有誤" }, desc: e.message }; }
+  }
+
+  function card(s, info) {
+    var st = info.st, desc = info.desc;
+    var shut = st.state === "closed" || st.state === "break";
+    return '<section class="card' + (shut ? " shut" : "") + '" aria-label="' + esc(s.name) + '">' +
+      '<div class="top"><h2>' + esc(s.name) + (s.branch ? "<small>" + esc(s.branch) + "</small>" : "") + "</h2>" +
+      '<span class="pill ' + (st.state === "open" ? "open" : st.state === "soon" ? "soon" : "") + '">' + esc(st.text) + "</span></div>" +
+      (desc ? '<p class="hours">' + esc(desc) + "</p>" : "") +
+      (s.note ? '<p class="note">' + esc(s.note) + "</p>" : "") +
+      mine(s) +
+      '<div class="btns">' +
+        (s.phone ? '<a class="call" href="tel:' + esc(tel(s.phone)) + '">' + svg("call") + "打電話 <span>" + esc(s.phone) + "</span></a>" : "") +
+        button("", "order", s.order, "線上點餐") +
+        button("", "menu", s.menu, "看菜單") +
+        button("", "map", s.map && { url: s.map, label: "地圖" }) +
+        (s.links || []).map(function (l) { return button("", "link", l, "連結"); }).join("") +
+      "</div></section>";
+  }
+
+  function render() {
+    var stores = typeof STORES !== "undefined" && Array.isArray(STORES) ? STORES : null;
+    if (!stores) { $("list").innerHTML = '<p class="err">讀不到 stores.js 的店家資料。</p>'; return; }
+    var now = new Date();
+    // Open shops first; otherwise the order of stores.js.
+    var rows = stores.map(function (s, i) { var info = statusOf(s, now); return { s: s, info: info, i: i, r: RANK[info.st.state] }; });
+    rows.sort(function (a, b) { return a.r - b.r || a.i - b.i; });
+    // 只看營業中: hide the shops that aren't open now (營業中 and 快打烊 stay), and say how many are hidden.
+    $("openOnly").setAttribute("aria-pressed", String(memo.openOnly));
+    var shown = memo.openOnly ? rows.filter(function (x) { return x.r === 0; }) : rows, hidden = rows.length - shown.length;
+    $("list").innerHTML = shown.map(function (x) { return card(x.s, x.info); }).join("") +
+      (hidden ? '<p class="empty">' + (shown.length ? "另外 " + hidden + " 家現在沒開。" : "現在沒有營業中的店。") + '<button type="button" data-act="showall">全部顯示</button></p>' : "");
+  }
+  function tick() { if (!editing) render(); }
+
+  $("list").addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("button[data-act]");
+    if (!b) return;
+    var act = b.getAttribute("data-act");
+    if (act === "edit") {
+      editing = b.getAttribute("data-k"); render();
+      var t = $("noteText"); if (t) { t.focus(); t.setSelectionRange(t.value.length, t.value.length); }
+    } else if (act === "save") {
+      var v = $("noteText").value.trim(), k = b.getAttribute("data-k");
+      if (v) memo.notes[k] = v; else delete memo.notes[k];
+      if (!save()) alertLine();
+      editing = null; render();
+    } else if (act === "cancel") { editing = null; render(); }
+    else if (act === "showall") { memo.openOnly = false; save(); render(); }
+  });
+  $("openOnly").addEventListener("click", function () {
+    memo.openOnly = !memo.openOnly;
+    if (!save()) alertLine();
+    if (!editing) render(); else $("openOnly").setAttribute("aria-pressed", String(memo.openOnly));
+  });
+  function alertLine() { $("warn").hidden = false; }
+
+  render();
+  setInterval(tick, 60e3);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) tick(); });
+
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(function () {});
+})();
+</script>
+</body>
+</html>
