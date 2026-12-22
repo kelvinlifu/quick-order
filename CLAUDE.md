@@ -22,6 +22,7 @@
 - `stores.js`: `name`, `branch`, `phone`, `hours` (one string for every day, or seven from Sunday; spans like `"11:30-13:00, 17:30-20:00"`; `"休息"` for a day off; an end before its start runs past midnight), `order` / `menu` (`{ url, label }`), `map`, `links`, `note`. Only https links are shown.
 - Status is worked out in Taiwan time (UTC+8, no daylight saving) whatever the phone's zone: 營業中・HH:MM 打烊; 快打烊 in the last 30 minutes; 休息中 between two spans of the same day; 已打烊・今天 / 明天 / 週X HH:MM 開. Refreshed every minute and when the page comes back.
 - Cards are sorted open first (營業中 / 快打烊), then unknown, 休息中, 已打烊; ties keep the `stores.js` order.
+- 只看營業中: a toggle above the cards (`openOnly` in the same `localStorage` object) hides shops that aren't 營業中 / 快打烊 and shows 「另外 N 家現在沒開」 with 全部顯示.
 - 我的常點: one free-text note per shop in `localStorage` key `quick-order-v1` = `{ notes: { "店名|分店": text } }`, written in place on the card (存起來 / 取消); the every-minute redraw waits while a note is being written. Empty text deletes the note.
 - Call buttons dial `tel:+886…` (leading 0 dropped) so they work on a phone set to another country.
 - Look: 夜空玻璃 like currency-converter (always dark, deep-blue gradient, frosted-glass cards), this tool's own colour orange `#ff7a3d`, system fonts only.

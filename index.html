@@ -74,6 +74,14 @@ h2 small { display: block; font-size: .82rem; font-weight: 400; color: var(--mut
 .edit textarea { font: inherit; font-size: 16px; color: var(--ink); background: var(--field); border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; min-height: 70px; resize: vertical; }
 .edit div { display: flex; gap: 8px; justify-content: flex-end; }
 .edit button.save { background: #fff; color: #0b1220; font-weight: 800; }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; }
+.bar button {
+  font: inherit; font-size: .92rem; font-weight: 700; min-height: 44px; padding: 0 16px; border-radius: 99px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--panel); color: var(--ink); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+.bar button[aria-pressed="true"] { background: #fff; color: #0b1220; border-color: #fff; }
+.empty { margin: 0; text-align: center; color: var(--muted); font-size: .9rem; }
+.empty button { font: inherit; background: none; border: none; color: var(--accent); font-weight: 700; cursor: pointer; min-height: 44px; }
 .foot { font-size: .8rem; color: var(--muted); padding: 0 6px; display: flex; flex-direction: column; gap: 4px; }
 .err { color: #ff8a6b; }
 :focus-visible { outline: 3px solid #ffb400; outline-offset: 2px; }
@@ -86,12 +94,13 @@ h2 small { display: block; font-size: .82rem; font-weight: 400; color: var(--mut
     <h1>快捷訂餐</h1>
   </header>
 
-  <p class="err" id="warn" hidden>這個瀏覽器不讓網頁存資料，常點的內容關掉頁面後就不見了。</p>
+  <div class="bar"><button type="button" id="openOnly" aria-pressed="false">只看營業中</button></div>
+  <p class="err" id="warn" hidden>這個瀏覽器不讓網頁存資料，關掉頁面後剛剛存的設定和常點會不見。</p>
   <main id="list" aria-live="off"></main>
 
   <div class="foot">
-    <span>營業中的店排在前面。營業時間每分鐘更新一次，以台灣時間算；店家臨時公休不會知道，以店家公告為準。</span>
-    <span>「我的常點」只存在這支手機的瀏覽器裡，不會上傳。</span>
+    <span>營業中的店排在前面；按「只看營業中」會把沒開的店先藏起來。營業時間每分鐘更新一次，以台灣時間算；店家臨時公休不會知道，以店家公告為準。</span>
+    <span>「我的常點」和「只看營業中」只存在這支手機的瀏覽器裡，不會上傳。</span>
     <span>要加店或改資料：改 stores.js 這個檔案。</span>
   </div>
 </div>
@@ -122,9 +131,10 @@ h2 small { display: block; font-size: .82rem; font-weight: 400; color: var(--mut
   }
 
   // 我的常點: one note per shop, kept in this browser only.
-  var KEY = "quick-order-v1";   // { notes: { "店名|分店": "text" } }
+  var KEY = "quick-order-v1";   // { notes: { "店名|分店": "text" }, openOnly: bool }
   function read() { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) { return {}; } }
   var memo = read(); if (!memo.notes || typeof memo.notes !== "object") memo.notes = {};
+  memo.openOnly = memo.openOnly === true;
   function save() { try { localStorage.setItem(KEY, JSON.stringify(memo)); return true; } catch (e) { return false; } }
   function keyOf(s) { return s.name + "|" + (s.branch || ""); }
   var editing = null;           // the shop whose note is being written; the page isn't redrawn meanwhile
@@ -171,7 +181,11 @@ h2 small { display: block; font-size: .82rem; font-weight: 400; color: var(--mut
     // Open shops first; otherwise the order of stores.js.
     var rows = stores.map(function (s, i) { var info = statusOf(s, now); return { s: s, info: info, i: i, r: RANK[info.st.state] }; });
     rows.sort(function (a, b) { return a.r - b.r || a.i - b.i; });
-    $("list").innerHTML = rows.map(function (x) { return card(x.s, x.info); }).join("");
+    // 只看營業中: hide the shops that aren't open now (營業中 and 快打烊 stay), and say how many are hidden.
+    $("openOnly").setAttribute("aria-pressed", String(memo.openOnly));
+    var shown = memo.openOnly ? rows.filter(function (x) { return x.r === 0; }) : rows, hidden = rows.length - shown.length;
+    $("list").innerHTML = shown.map(function (x) { return card(x.s, x.info); }).join("") +
+      (hidden ? '<p class="empty">' + (shown.length ? "另外 " + hidden + " 家現在沒開。" : "現在沒有營業中的店。") + '<button type="button" data-act="showall">全部顯示</button></p>' : "");
   }
   function tick() { if (!editing) render(); }
 
@@ -188,6 +202,12 @@ h2 small { display: block; font-size: .82rem; font-weight: 400; color: var(--mut
       if (!save()) alertLine();
       editing = null; render();
     } else if (act === "cancel") { editing = null; render(); }
+    else if (act === "showall") { memo.openOnly = false; save(); render(); }
+  });
+  $("openOnly").addEventListener("click", function () {
+    memo.openOnly = !memo.openOnly;
+    if (!save()) alertLine();
+    if (!editing) render(); else $("openOnly").setAttribute("aria-pressed", String(memo.openOnly));
   });
   function alertLine() { $("warn").hidden = false; }
 
