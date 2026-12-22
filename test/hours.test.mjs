@@ -62,6 +62,14 @@ test("every shop in stores.js is complete", () => {
       assert.ok(l.label, `${s.name} link label`);
     }
     if (s.map) assert.match(s.map, /^https:\/\//);
+    if (s.fullMenu) {
+      assert.ok(s.fullMenu.source, `${s.name} fullMenu.source`);
+      assert.match(s.fullMenu.date, /^\d{4}-\d{2}-\d{2}$/, `${s.name} fullMenu.date`);
+      for (const sec of s.fullMenu.sections) {
+        assert.ok(sec.name && sec.items.length, `${s.name} menu section`);
+        for (const it of sec.items) assert.ok(Array.isArray(it) && it[0] && typeof it[1] === "string", `${s.name} ${sec.name} item`);
+      }
+    }
     if (s.reviews) {
       for (const k of ["dishes", "notes"]) if (s.reviews[k]) assert.ok(s.reviews[k].every((x) => typeof x === "string" && x.length <= 30), `${s.name} reviews.${k}`);
     }
