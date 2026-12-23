@@ -19,7 +19,7 @@
    Look: 夜空玻璃, same as 匯率換算機 and the 作品總覽 page: always dark, a deep-blue gradient, frosted-glass cards; this tool's own colour is orange. */
 :root {
   --ground: #070b14; --panel: rgba(255, 255, 255, .08); --field: rgba(255, 255, 255, .1); --ink: #f2f5fa; --muted: #9fb0c8; --line: rgba(255, 255, 255, .12);
-  --brand: #ff7a3d; --accent: #ffb08a; --open: #5ee6a0; --soon: #ffd166; --shut: #9fb0c8;
+  --brand: #ff7a3d; --accent: #ffb08a; --open: #5ee6a0; --soon: #ffd166; --shut: #c8d2e2;
   --font: "PingFang TC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
   color-scheme: dark;
 }
@@ -44,7 +44,6 @@ main { display: flex; flex-direction: column; gap: 16px; }
   background: var(--panel); border: 1px solid var(--line); border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 10px;
   -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
 }
-.card.shut { opacity: .78; }
 .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
 h2 { font-size: 1.2rem; margin: 0; line-height: 1.3; }
 h2 small { display: block; font-size: .82rem; font-weight: 400; color: var(--muted); }
@@ -61,6 +60,10 @@ h2 small { display: block; font-size: .82rem; font-weight: 400; color: var(--mut
 .btns a.call { flex-basis: 100%; background: var(--brand); color: #1a1203; font-size: 1.05rem; }   /* dark text on the orange: 7:1 (white was 2.6:1), like file-converter's amber buttons */
 .btns a.call span { font-weight: 400; opacity: .9; font-variant-numeric: tabular-nums; }
 .btns svg { width: 18px; height: 18px; flex: none; }
+/* A shop that isn't open: its buttons dimmed and its name a step quieter. The words stay at full strength: dimming the whole
+   card (opacity .78 before) left its hours and 已打烊・明天 11:00 開 at about 3:1 near the top of the screen. */
+.card.shut .btns { opacity: .78; }
+.card.shut h2 { color: #c3cee0; }
 .mine { display: flex; align-items: flex-start; gap: 8px; font-size: .9rem; background: rgba(255, 176, 138, .1); border-radius: 12px; padding: 8px 10px; }
 .mine b { flex: none; color: var(--accent); }
 .mine span { flex: 1; white-space: pre-wrap; overflow-wrap: anywhere; }
