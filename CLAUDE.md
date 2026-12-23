@@ -15,7 +15,7 @@
 
 ## Testing
 
-`npm test` (node:test, no dependencies): `test/hours.test.mjs` checks open / closing soon / break / closed / next opening, hours past midnight, Taiwan time on a phone set to another zone, and that every shop in `stores.js` is complete (phone, https links, hours that parse).
+`npm test` (node:test, no dependencies): `test/layout.test.mjs` reads the CSS in `index.html` (phone rules unchanged, 電腦版 rules only in the media queries); `test/hours.test.mjs` checks open / closing soon / break / closed / next opening, hours past midnight, Taiwan time on a phone set to another zone, and that every shop in `stores.js` is complete (phone, https links, hours that parse).
 
 ## Design
 
@@ -27,7 +27,7 @@
 - 只看營業中: a toggle above the cards (`openOnly` in the same `localStorage` object) hides shops that aren't 營業中 / 快打烊 and shows 「另外 N 家現在沒開」 with 全部顯示.
 - 我的常點: one free-text note per shop in `localStorage` key `quick-order-v1` = `{ notes: { "店名|分店": text } }`, written in place on the card (存起來 / 取消); the every-minute redraw waits while a note is being written. Empty text deletes the note.
 - Call buttons dial `tel:+886…` (leading 0 dropped) so they work on a phone set to another country.
-- 電腦版 (min-width 900px): header and the 只看營業中 button share a row, cards sit in an auto-fill grid (min 340px), and a card whose menu is open gets class `wide` (full row, menu sections in columns). Phones keep one column. `fullMenu.note` is a line above the sections; items with an empty price are listed without one; 收起菜單 closes the menu and scrolls the card back into view. A note being typed survives a redraw (`draft`).
+- 電腦版 (min-width 900px): one centred width (max 1200px) for the title row (header left, 只看營業中 right), the cards and the notes at the bottom (under a thin line, .85rem). Cards wrap two to a row, three from 1180px, rows centred when not full; cards in a row stretch to the same height and 我的常點 + buttons + 看菜單 sit at the bottom (`margin-top: auto`). Buttons: 打電話 a full row, the others two to a row at equal width, an odd one out a full row. 評論常提到 is its own block under a thin line. A card whose menu is open gets class `wide` (full row, buttons on one row, menu sections in columns). Every 電腦版 rule is inside the media queries, so phones keep one column; `test/layout.test.mjs` checks this from the CSS. `fullMenu.note` is a line above the sections; items with an empty price are listed without one; 收起菜單 closes the menu and scrolls the card back into view. A note being typed survives a redraw (`draft`).
 - Look: 夜空玻璃 like currency-converter (always dark, deep-blue gradient, frosted-glass cards), this tool's own colour orange `#ff7a3d`, system fonts only.
 
 ## Releasing

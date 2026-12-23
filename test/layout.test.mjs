@@ -1,0 +1,82 @@
+// Page layout, read from the CSS in index.html (no browser here): the 電腦版 rules live only in the wide media queries,
+// so phones keep their single column, and the wide layout keeps the things that make it line up.
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const html = readFileSync(new URL("../index.html", import.meta.url), "utf8");
+const css = html.match(/<style>([\s\S]*?)<\/style>/)[1].replace(/\/\*[\s\S]*?\*\//g, "");
+
+// Split the stylesheet into the rules outside any media query and the body of each @media (min-width: …px) block.
+function split(text) {
+  const base = [], media = {};
+  let i = 0;
+  while (i < text.length) {
+    const at = text.indexOf("@media", i);
+    if (at < 0) { base.push(text.slice(i)); break; }
+    base.push(text.slice(i, at));
+    const open = text.indexOf("{", at);
+    const w = (text.slice(at, open).match(/min-width:\s*(\d+)px/) || [])[1];
+    let depth = 1, j = open + 1;
+    while (depth) { if (text[j] === "{") depth++; else if (text[j] === "}") depth--; j++; }
+    media[w] = (media[w] || "") + text.slice(open + 1, j - 1);
+    i = j;
+  }
+  return { base: base.join(""), media };
+}
+// The declarations of the rule whose selector is exactly `sel` in a block of CSS.
+function rule(block, sel) {
+  const esc = sel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const m = block.match(new RegExp("(?:^|[}\\s])" + esc + "\\s*\\{([^}]*)\\}"));
+  return m ? m[1].replace(/\s+/g, " ").trim() : null;
+}
+const { base, media } = split(css);
+const wide = media["900"], three = media["1180"];
+
+test("phones keep the single column", () => {
+  assert.match(rule(base, ".wrap"), /max-width: 560px/);
+  assert.match(rule(base, "main"), /flex-direction: column/);
+  assert.match(rule(base, ".btns"), /display: flex/);
+  assert.match(rule(base, ".btns a.call"), /flex-basis: 100%/);
+  assert.match(rule(base, ".foot"), /font-size: \.8rem/);
+  // Nothing outside the media queries pushes the card's bottom down or turns the buttons into a grid.
+  assert.doesNotMatch(base, /margin-top: auto/);
+  assert.doesNotMatch(base, /display: grid/);
+});
+
+test("電腦版: one centred width for the title row, the cards and the notes", () => {
+  assert.ok(wide && three, "media queries at 900px and 1180px");
+  assert.match(rule(wide, ".wrap"), /max-width: 1200px/);
+  assert.match(rule(wide, ".wrap"), /margin-left: auto; margin-right: auto/);
+  assert.match(rule(wide, ".top-row"), /justify-content: space-between/);
+  assert.equal(rule(wide, ".foot").includes("max-width"), false, "the notes are as wide as the cards");
+});
+
+test("電腦版: cards of a row are the same height, centred when the row isn't full", () => {
+  const main = rule(wide, "main");
+  assert.match(main, /flex-wrap: wrap/);
+  assert.match(main, /justify-content: center/);
+  assert.match(main, /align-items: stretch/);
+  assert.match(rule(wide, "main > .card"), /calc\(\(100% - 20px\) \/ 2\)/);
+  assert.match(rule(three, "main > .card"), /calc\(\(100% - 40px\) \/ 3\)/);
+  assert.match(rule(wide, ".card > .mine, .card > .edit, .card > .addmine"), /margin-top: auto/);
+});
+
+test("電腦版: buttons in one pattern", () => {
+  assert.match(rule(wide, ".btns"), /grid-template-columns: 1fr 1fr/);
+  assert.match(rule(wide, ".btns a.call"), /grid-column: 1 \/ -1/);
+  assert.match(rule(wide, ".btns a.call ~ a:last-child:nth-child(even)"), /grid-column: 1 \/ -1/);
+});
+
+test("電腦版: the notes at the bottom are readable", () => {
+  const foot = rule(wide, ".foot");
+  const rem = +foot.match(/font-size: ([\d.]+)rem/)[1];
+  assert.ok(rem * 16 >= 13, "at least 13px");
+  const hex = foot.match(/color: #([0-9a-f]{6})/)[1];
+  const lum = (h) => {
+    const c = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  for (const bg of ["0b1220", "070b14", "1d3a6b"]) assert.ok(ratio(hex, bg) >= 4.5, `contrast on #${bg}`);
+});

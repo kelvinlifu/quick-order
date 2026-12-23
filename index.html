@@ -106,20 +106,49 @@ details.fmenu > summary span { font-weight: 400; color: var(--muted); font-size:
 .foot { font-size: .8rem; color: var(--muted); padding: 0 6px; display: flex; flex-direction: column; gap: 4px; }
 .err { color: #ff8a6b; }
 
-/* 電腦版: wider page, header and buttons on one line, cards side by side; an opened menu takes the whole row and lays its sections out in columns.
-   Phones (narrower than 900px) keep the single column above. */
+/* 電腦版 (900px and wider): one centred column, 1200px at most, shared by the title row, the cards and the notes at the bottom.
+   Cards sit in rows of two (three from 1180px) that are centred when a row isn't full; cards in a row are the same height,
+   with 我的常點, the buttons and 看菜單 pushed to the bottom so the buttons line up. An opened menu takes the whole row and lays its sections out in columns.
+   Phones (narrower than 900px) keep the single column above: everything for 電腦版 is inside these media queries. */
 @media (min-width: 900px) {
-  .wrap { max-width: 1240px; padding-left: 32px; padding-right: 32px; gap: 20px; }
-  .top-row { flex-direction: row; align-items: center; justify-content: space-between; }
+  .wrap { width: 100%; max-width: 1200px; margin-left: auto; margin-right: auto; padding-left: 32px; padding-right: 32px; gap: 24px; }
+  .top-row { flex-direction: row; align-items: center; justify-content: space-between; gap: 20px; }
   h1 { font-size: 1.6rem; }
   .ico { width: 52px; height: 52px; padding: 11px; }
-  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; align-items: start; }
-  main > .empty, .card.wide { grid-column: 1 / -1; }
+  main { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: stretch; gap: 20px; }
+  main > .card { flex: 0 0 calc((100% - 20px) / 2); min-width: 0; }
+  main > .empty, main > .card.wide { flex-basis: 100%; }
+  .card { padding: 20px; gap: 14px; }
+  h2 { font-size: 1.25rem; }
+  .top + .hours { margin-top: -6px; }
+  .hours, .note { font-size: .88rem; line-height: 1.55; }
+  /* 評論常提到: its own block under a thin line: heading, dish tags, points, then the Google rating on its own line. */
+  .rev { gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); font-size: .88rem; }
+  .rev b { font-size: .82rem; letter-spacing: .04em; }
+  .rev .tags { gap: 6px; }
+  .rev .tags li { padding: 3px 11px; font-size: .84rem; }
+  .rev ul.pts { color: #c3cee0; line-height: 1.6; }
+  .rev ul.pts li + li { margin-top: 2px; }
+  .rev small { font-size: .8rem; }
+  /* The bottom of every card: 我的常點, then the buttons, then 看菜單. */
+  .card > .mine, .card > .edit, .card > .addmine { margin-top: auto; }
+  /* Buttons: 打電話 on its own row, the others two to a row at the same width; one left over takes the whole row. */
+  .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .btns a { min-width: 0; min-height: 44px; padding: 0 10px; }
+  .btns a.call { grid-column: 1 / -1; min-height: 48px; }
+  .btns a.call ~ a:last-child:nth-child(even) { grid-column: 1 / -1; }
+  /* A card with its menu open is a whole row wide: the buttons go on one row, 打電話 twice as wide. */
+  .card.wide .btns { display: flex; }
+  .card.wide .btns a { flex: 1 1 0; }
+  .card.wide .btns a.call { flex-grow: 2; }
   .card.wide .fmenu .secs { columns: 3 260px; column-gap: 32px; }
   .fmenu .secs > div { break-inside: avoid; }
-  .btns a.call { flex-basis: auto; flex-grow: 2; }
   .btns a:hover, .bar button:hover, .fmenu .shut-menu:hover, details.fmenu > summary:hover { filter: brightness(1.15); }
-  .foot { max-width: 760px; }
+  /* The notes at the bottom: as wide as the cards, under a thin line, in a readable size. */
+  .foot { padding: 16px 0 0; border-top: 1px solid var(--line); font-size: .85rem; line-height: 1.6; color: #b4c2d6; gap: 6px; }
+}
+@media (min-width: 1180px) {
+  main > .card { flex-basis: calc((100% - 40px) / 3); }
 }
 :focus-visible { outline: 3px solid #ffb400; outline-offset: 2px; }
 </style>
