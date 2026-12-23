@@ -93,3 +93,13 @@ test("打電話: its text reads on the orange (at least 4.5:1)", () => {
   const ink = call.match(/(?:^|; )color: #([0-9a-f]{6})/)[1];
   assert.ok(ratio(ink, brand) >= 4.5, `#${ink} on #${brand}: ${ratio(ink, brand).toFixed(2)}`);
 });
+
+test("hover is for a mouse only, and a pressed see-through button shows a lighter glass; 打電話 stays orange", () => {
+  assert.doesNotMatch(base, /:hover/, "no hover look outside @media (hover: hover): on a phone it would stick after a tap");
+  assert.doesNotMatch(wide, /:hover/, "a mouse gets hover at any width, not only on 電腦版");
+  assert.match(css, /@media \(hover: hover\)\s*\{[^@]*\.btns a:hover/);
+  const pressed = rule(base, ".btns a:active, .bar button:active, .mine button:active, .edit button:active, .fmenu .shut-menu:active");
+  assert.match(pressed, /background-color: rgba\(255, 255, 255, \.2\)/);
+  assert.doesNotMatch(pressed, /filter/, "brightness() shows nothing on a see-through white");
+  assert.match(rule(base, ".btns a.call:active"), /background-color: var\(--brand\)/);
+});

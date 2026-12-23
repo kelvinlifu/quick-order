@@ -60,7 +60,6 @@ h2 small { display: block; font-size: .82rem; font-weight: 400; color: var(--mut
 }
 .btns a.call { flex-basis: 100%; background: var(--brand); color: #1a1203; font-size: 1.05rem; }   /* dark text on the orange: 7:1 (white was 2.6:1), like file-converter's amber buttons */
 .btns a.call span { font-weight: 400; opacity: .9; font-variant-numeric: tabular-nums; }
-.btns a:active { filter: brightness(1.2); }
 .btns svg { width: 18px; height: 18px; flex: none; }
 .mine { display: flex; align-items: flex-start; gap: 8px; font-size: .9rem; background: rgba(255, 176, 138, .1); border-radius: 12px; padding: 8px 10px; }
 .mine b { flex: none; color: var(--accent); }
@@ -143,7 +142,6 @@ details.fmenu > summary span { font-weight: 400; color: var(--muted); font-size:
   .card.wide .btns a.call { flex-grow: 2; }
   .card.wide .fmenu .secs { columns: 3 260px; column-gap: 32px; }
   .fmenu .secs > div { break-inside: avoid; }
-  .btns a:hover, .bar button:hover, .fmenu .shut-menu:hover, details.fmenu > summary:hover { filter: brightness(1.15); }
   /* The notes at the bottom: as wide as the cards, under a thin line, in a readable size. */
   .foot { padding: 16px 0 0; border-top: 1px solid var(--line); font-size: .85rem; line-height: 1.6; color: #b4c2d6; gap: 6px; }
 }
@@ -151,6 +149,18 @@ details.fmenu > summary span { font-weight: 400; color: var(--muted); font-size:
   main > .card { flex-basis: calc((100% - 40px) / 3); }
 }
 :focus-visible { outline: 3px solid #ffb400; outline-offset: 2px; }
+/* Hover (a mouse only, so it doesn't stick after a tap on a phone) and pressed looks. The see-through buttons get a lighter glass:
+   brightness() can't lighten a see-through white, so on them it showed nothing. The solid ones (打電話, the white ones) keep their colour. */
+@media (hover: hover) {
+  .btns a:hover, .bar button:hover, .mine button:hover, .edit button:hover, .fmenu .shut-menu:hover { background-color: rgba(255, 255, 255, .16); }
+  .btns a.call:hover { background-color: var(--brand); filter: brightness(1.15); }
+  .bar button[aria-pressed="true"]:hover, .edit button.save:hover { background-color: #dfe7f7; }
+  details.fmenu > summary:hover, .addmine:hover, .empty button:hover { filter: brightness(1.15); }
+}
+.btns a:active, .bar button:active, .mine button:active, .edit button:active, .fmenu .shut-menu:active { background-color: rgba(255, 255, 255, .2); }
+.btns a.call:active { background-color: var(--brand); filter: brightness(1.2); }
+.bar button[aria-pressed="true"]:active, .edit button.save:active { background-color: #dfe7f7; }
+.addmine:active, .empty button:active, details.fmenu > summary:active { opacity: .7; }
 </style>
 </head>
 <body>
