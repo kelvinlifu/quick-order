@@ -103,3 +103,22 @@ test("hover is for a mouse only, and a pressed see-through button shows a lighte
   assert.doesNotMatch(pressed, /filter/, "brightness() shows nothing on a see-through white");
   assert.match(rule(base, ".btns a.call:active"), /background-color: var\(--brand\)/);
 });
+
+test("fold marks and the 記下我常點的 ＋ are drawn line icons, not the font's full-width ＋ / －", () => {
+  const closed = rule(base, "details.fmenu > summary::after");
+  assert.match(closed, /content: ""/);
+  assert.match(closed, /width: 18px; height: 18px/);
+  assert.match(closed, /mask: url\("data:image\/svg\+xml,[^"]*M12 5v14M5 12h14/);
+  const open = rule(base, "details.fmenu[open] > summary::after");
+  assert.match(open, /mask-image: url\("data:image\/svg\+xml,[^"]*M5 12h14/);
+  assert.doesNotMatch(open, /M12 5v14/);
+  assert.doesNotMatch(css, /content: "[＋－]"/);
+  assert.match(html, /svg\("plus"\) \+ '記下我常點的/);
+  assert.doesNotMatch(html, /＋ 記下我常點的/);
+});
+
+test("offline: the service worker caches every icon the manifest lists", () => {
+  const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
+  const manifest = JSON.parse(readFileSync(new URL("../manifest.webmanifest", import.meta.url), "utf8"));
+  for (const icon of manifest.icons) assert.ok(sw.includes('"' + icon.src + '"'), icon.src);
+});
