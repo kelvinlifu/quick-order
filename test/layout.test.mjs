@@ -132,6 +132,12 @@ test("fold marks and the 記下我常點的 ＋ are drawn line icons, not the fo
   assert.doesNotMatch(html, /＋ 記下我常點的/);
 });
 
+test("buttons and 看菜單's line aren't selected by a long press; hours, menu items and prices still are", () => {
+  assert.match(rule(base, "button, summary"), /-webkit-user-select: none; user-select: none/);
+  for (const sel of [".hours, .note", ".fmenu li", ".fmenu li b", ".mine span", "h2"]) assert.doesNotMatch(rule(base, sel) || "", /user-select/, sel);
+  assert.doesNotMatch(base, /(^|[},\s])(\.card|main|body|\.wrap|\.fmenu|\.btns a)\s*\{[^}]*user-select/);   // never on a block that holds text to copy, nor on the links
+});
+
 test("offline: the service worker caches every icon the manifest lists", () => {
   const sw = readFileSync(new URL("../sw.js", import.meta.url), "utf8");
   const manifest = JSON.parse(readFileSync(new URL("../manifest.webmanifest", import.meta.url), "utf8"));
