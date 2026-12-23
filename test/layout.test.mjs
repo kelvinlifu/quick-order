@@ -94,6 +94,21 @@ test("打電話: its text reads on the orange (at least 4.5:1)", () => {
   assert.ok(ratio(ink, brand) >= 4.5, `#${ink} on #${brand}: ${ratio(ink, brand).toFixed(2)}`);
 });
 
+test("a shop that isn't open: only its buttons are dimmed, its words stay readable (at least 4.5:1 on the brightest part of the background)", () => {
+  assert.equal(rule(base, ".card.shut"), null);   // no opacity on the whole card
+  assert.match(rule(base, ".card.shut .btns"), /opacity: \.78/);
+  const lum = (h) => {
+    const c = h.map((x) => x / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const hex = (h) => [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  // the pill (white .08) on the card (white .08) on the gradient's brightest colour #1d3a6b
+  const pill = hex("1d3a6b").map((x) => x + (255 - x) * (1 - 0.92 * 0.92));
+  const shut = rule(base, ":root").match(/--shut: #([0-9a-f]{6})/)[1];
+  assert.ok(ratio(hex(shut), pill) >= 4.5, `--shut #${shut}: ${ratio(hex(shut), pill).toFixed(2)}`);
+});
+
 test("hover is for a mouse only, and a pressed see-through button shows a lighter glass; 打電話 stays orange", () => {
   assert.doesNotMatch(base, /:hover/, "no hover look outside @media (hover: hover): on a phone it would stick after a tap");
   assert.doesNotMatch(wide, /:hover/, "a mouse gets hover at any width, not only on 電腦版");
