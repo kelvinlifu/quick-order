@@ -1,6 +1,6 @@
 // Offline support: the page, the shop list and the icons are cached on install, so the page opens without a network.
 // Calling and the order pages still need one. Network first, so a changed stores.js shows up right away.
-const CACHE = "quick-order-v8";
+const CACHE = "quick-order-v9";
 const SHELL = ["./", "index.html", "hours.js", "stores.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
