@@ -170,6 +170,9 @@ details.fmenu > summary span { font-weight: 400; color: var(--muted); font-size:
   main > .card { flex-basis: calc((100% - 40px) / 3); }
 }
 :focus-visible { outline: 3px solid #ffb400; outline-offset: 2px; }
+/* Controls aren't text to copy: a long press or a quick second tap on a button (只看營業中, 改, 記下我常點的, 收起菜單) or 看菜單's line doesn't
+   paint it blue as a selection. Hours, menu items, prices and 我的常點's words stay selectable; no text field sits inside these. */
+button, summary { -webkit-user-select: none; user-select: none; }
 /* Hover (a mouse only, so it doesn't stick after a tap on a phone) and pressed looks. The see-through buttons get a lighter glass:
    brightness() can't lighten a see-through white, so on them it showed nothing. The solid ones (打電話, the white ones) keep their colour. */
 @media (hover: hover) {
