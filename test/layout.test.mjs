@@ -137,3 +137,21 @@ test("offline: the service worker caches every icon the manifest lists", () => {
   const manifest = JSON.parse(readFileSync(new URL("../manifest.webmanifest", import.meta.url), "utf8"));
   for (const icon of manifest.icons) assert.ok(sw.includes('"' + icon.src + '"'), icon.src);
 });
+
+test("zoomed to 150-200 % on a phone (under 300 px): the pill, 我的常點 and menu prices may go under; 320 px phones keep the layout", () => {
+  const at = css.indexOf("@media (max-width: 299px)");
+  assert.ok(at >= 0, "a max-width: 299px block");
+  let depth = 1, j = css.indexOf("{", at) + 1;
+  const open = j;
+  while (depth) { if (css[j] === "{") depth++; else if (css[j] === "}") depth--; j++; }
+  const narrow = css.slice(open, j - 1);
+  assert.match(rule(narrow, ".top"), /flex-wrap: wrap/);
+  assert.match(rule(narrow, ".pill"), /max-width: 100%; white-space: normal/);
+  assert.match(rule(narrow, ".mine"), /flex-wrap: wrap/);
+  assert.match(rule(narrow, ".fmenu li"), /flex-wrap: wrap/);
+  // after the rules it changes (same selectors, so the later one wins)
+  for (const sel of [".top", ".pill", ".mine span", ".fmenu li"]) assert.ok(css.indexOf(sel + " {") < at, sel);
+  // the phone layout itself doesn't wrap the title row or the pill
+  assert.doesNotMatch(rule(base, ".top"), /flex-wrap/);
+  assert.match(rule(base, ".pill"), /white-space: nowrap/);
+});
