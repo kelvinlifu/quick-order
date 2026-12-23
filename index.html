@@ -113,6 +113,19 @@ details.fmenu > summary span { font-weight: 400; color: var(--muted); font-size:
 .foot { font-size: .8rem; color: var(--muted); padding: 0 6px; display: flex; flex-direction: column; gap: 4px; }
 .err { color: #ff8a6b; }
 
+/* Below 300 px - a phone zoomed to 150-200 % (390 px is 260 / 195 px then): the status pill (已打烊・明天 11:00 開) ran past the card
+   and squeezed the shop's name, 我的常點's note and a menu item's name were left a character to a line beside their buttons / prices.
+   Here the pill goes under the name and may wrap, and the note and the price go under when there is no room. 320 px phones and wider keep the layout above. */
+@media (max-width: 299px) {
+  .top { flex-wrap: wrap; row-gap: 6px; }
+  .pill { max-width: 100%; white-space: normal; }
+  .mine { flex-wrap: wrap; }
+  .mine span { flex-basis: 4em; }
+  .fmenu li { flex-wrap: wrap; column-gap: 8px; }
+  .fmenu li span { flex: 1 1 6em; }
+  .fmenu li b { margin-left: auto; }
+}
+
 /* 電腦版 (900px and wider): one centred column, 1200px at most, shared by the title row, the cards and the notes at the bottom.
    Cards sit in rows of two (three from 1180px) that are centred when a row isn't full; cards in a row are the same height,
    with 我的常點, the buttons and 看菜單 pushed to the bottom so the buttons line up. An opened menu takes the whole row and lays its sections out in columns.
