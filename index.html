@@ -100,25 +100,46 @@ details.fmenu > summary span { font-weight: 400; color: var(--muted); font-size:
 .fmenu li { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px solid rgba(255, 255, 255, .06); font-size: .95rem; }
 .fmenu li b { font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .fmenu .src { display: block; margin-top: 8px; font-size: .75rem; color: var(--muted); }
+.fmenu .mnote { margin: 4px 0 0; font-size: .85rem; color: var(--muted); }
+.fmenu .shut-menu { display: block; width: 100%; margin-top: 10px; font: inherit; font-size: .9rem; font-weight: 700; min-height: 44px; border: none; border-radius: 14px; background: var(--field); color: var(--ink); cursor: pointer; }
+.top-row { display: flex; flex-direction: column; gap: 16px; }
 .foot { font-size: .8rem; color: var(--muted); padding: 0 6px; display: flex; flex-direction: column; gap: 4px; }
 .err { color: #ff8a6b; }
+
+/* 電腦版: wider page, header and buttons on one line, cards side by side; an opened menu takes the whole row and lays its sections out in columns.
+   Phones (narrower than 900px) keep the single column above. */
+@media (min-width: 900px) {
+  .wrap { max-width: 1240px; padding-left: 32px; padding-right: 32px; gap: 20px; }
+  .top-row { flex-direction: row; align-items: center; justify-content: space-between; }
+  h1 { font-size: 1.6rem; }
+  .ico { width: 52px; height: 52px; padding: 11px; }
+  main { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 20px; align-items: start; }
+  main > .empty, .card.wide { grid-column: 1 / -1; }
+  .card.wide .fmenu .secs { columns: 3 260px; column-gap: 32px; }
+  .fmenu .secs > div { break-inside: avoid; }
+  .btns a.call { flex-basis: auto; flex-grow: 2; }
+  .btns a:hover, .bar button:hover, .fmenu .shut-menu:hover, details.fmenu > summary:hover { filter: brightness(1.15); }
+  .foot { max-width: 760px; }
+}
 :focus-visible { outline: 3px solid #ffb400; outline-offset: 2px; }
 </style>
 </head>
 <body>
 <div class="wrap">
+  <div class="top-row">
   <header>
     <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M7 20h10"/><path d="M14 9 20 3M11 9l5-6"/></svg></span>
     <h1>快捷訂餐</h1>
   </header>
 
   <div class="bar"><button type="button" id="openOnly" aria-pressed="false">只看營業中</button></div>
+  </div>
   <p class="err" id="warn" hidden>這個瀏覽器不讓網頁存資料，關掉頁面後剛剛存的設定和常點會不見。</p>
   <main id="list" aria-live="off"></main>
 
   <div class="foot">
     <span>營業中的店排在前面；按「只看營業中」會把沒開的店先藏起來。營業時間每分鐘更新一次，以台灣時間算；店家臨時公休不會知道，以店家公告為準。</span>
-    <span>「我的常點」和「只看營業中」只存在這支手機的瀏覽器裡，不會上傳。</span>
+    <span>「我的常點」和「只看營業中」只存在這台裝置的瀏覽器裡，不會上傳；手機和電腦要各自設定。</span>
     <span>要加店或改資料：改 stores.js 這個檔案。</span>
   </div>
 </div>
@@ -155,12 +176,13 @@ details.fmenu > summary span { font-weight: 400; color: var(--muted); font-size:
   memo.openOnly = memo.openOnly === true;
   function save() { try { localStorage.setItem(KEY, JSON.stringify(memo)); return true; } catch (e) { return false; } }
   function keyOf(s) { return s.name + "|" + (s.branch || ""); }
-  var editing = null;           // the shop whose note is being written; the page isn't redrawn meanwhile
+  var editing = null;           // the shop whose note is being written; the page isn't redrawn meanwhile by the clock
+  var draft = null;             // what was typed so far, kept if something else redraws the page while writing
 
   function mine(s) {
     var k = keyOf(s), text = memo.notes[k] || "";
     if (editing === k) {
-      return '<div class="edit"><textarea id="noteText" aria-label="' + esc(s.name) + ' 我的常點" placeholder="例如：鍋貼10顆、酸辣湯；不要香菜">' + esc(text) + '</textarea>' +
+      return '<div class="edit"><textarea id="noteText" aria-label="' + esc(s.name) + ' 我的常點" placeholder="例如：鍋貼10顆、酸辣湯；不要香菜">' + esc(draft !== null ? draft : text) + '</textarea>' +
         '<div><button type="button" data-act="cancel">取消</button><button type="button" class="save" data-act="save" data-k="' + esc(k) + '">存起來</button></div></div>';
     }
     if (text) return '<div class="mine"><b>我的常點</b><span>' + esc(text) + '</span><button type="button" data-act="edit" data-k="' + esc(k) + '">改</button></div>';
@@ -180,6 +202,8 @@ details.fmenu > summary span { font-weight: 400; color: var(--muted); font-size:
 
   // 看菜單: the shop's menu, folded into the card. Which cards are open is remembered across the every-minute redraw.
   var openMenus = {};
+  // "95" -> "$95"; "大 100／小 90" or "7／顆" -> "$" before each number.
+  function price(p) { return String(p).split(/(\d+(?:\.\d+)?)/).map(function (x, i) { return i % 2 ? "$" + x : esc(x); }).join(""); }
   function fullMenu(s) {
     var m = s.fullMenu;
     if (!m || !Array.isArray(m.sections) || !m.sections.length) return "";
@@ -187,12 +211,14 @@ details.fmenu > summary span { font-weight: 400; color: var(--muted); font-size:
     var body = m.sections.map(function (sec) {
       var items = sec.items || [];
       n += items.length;
-      return "<h3>" + esc(sec.name) + (sec.note ? "<small>" + esc(sec.note) + "</small>" : "") + "</h3><ul>" +
-        items.map(function (it) { return "<li><span>" + esc(it[0]) + "</span>" + (it[1] ? "<b>$" + esc(it[1]) + "</b>" : "") + "</li>"; }).join("") + "</ul>";
+      return "<div><h3>" + esc(sec.name) + (sec.note ? "<small>" + esc(sec.note) + "</small>" : "") + "</h3><ul>" +
+        items.map(function (it) { return it[1] ? "<li><span>" + esc(it[0]) + "</span><b>" + price(it[1]) + "</b></li>" : '<li class="ask"><span>' + esc(it[0]) + "</span></li>"; }).join("") + "</ul></div>";
     }).join("");
     var d = m.date ? String(m.date).split("-") : null;
-    return '<details class="fmenu" data-k="' + esc(k) + '"' + (openMenus[k] ? " open" : "") + "><summary>看菜單<span>" + n + " 項</span></summary>" + body +
-      '<span class="src">' + esc(m.source || "") + (d ? "・" + (+d[1]) + "/" + (+d[2]) + " 整理" : "") + "</span></details>";
+    return '<details class="fmenu" data-k="' + esc(k) + '"' + (openMenus[k] ? " open" : "") + "><summary>看菜單<span>" + n + " 項</span></summary>" +
+      (m.note ? '<p class="mnote">' + esc(m.note) + "</p>" : "") + '<div class="secs">' + body + "</div>" +
+      '<span class="src">' + esc(m.source || "") + (d ? "・" + (+d[1]) + "/" + (+d[2]) + " 整理" : "") + "</span>" +
+      '<button type="button" class="shut-menu" data-act="closemenu" data-k="' + esc(k) + '">收起菜單</button></details>';
   }
 
   var RANK = { open: 0, soon: 0, unknown: 1, "break": 2, closed: 3 };
@@ -205,7 +231,7 @@ details.fmenu > summary span { font-weight: 400; color: var(--muted); font-size:
   function card(s, info) {
     var st = info.st, desc = info.desc;
     var shut = st.state === "closed" || st.state === "break";
-    return '<section class="card' + (shut ? " shut" : "") + '" aria-label="' + esc(s.name) + '">' +
+    return '<section class="card' + (shut ? " shut" : "") + (openMenus[keyOf(s)] ? " wide" : "") + '" aria-label="' + esc(s.name) + '">' +
       '<div class="top"><h2>' + esc(s.name) + (s.branch ? "<small>" + esc(s.branch) + "</small>" : "") + "</h2>" +
       '<span class="pill ' + (st.state === "open" ? "open" : st.state === "soon" ? "soon" : "") + '">' + esc(st.text) + "</span></div>" +
       (desc ? '<p class="hours">' + esc(desc) + "</p>" : "") +
@@ -222,6 +248,7 @@ details.fmenu > summary span { font-weight: 400; color: var(--muted); font-size:
   }
 
   function render() {
+    var t = $("noteText"); draft = editing && t ? t.value : null;
     var stores = typeof STORES !== "undefined" && Array.isArray(STORES) ? STORES : null;
     if (!stores) { $("list").innerHTML = '<p class="err">讀不到 stores.js 的店家資料。</p>'; return; }
     var now = new Date();
@@ -250,6 +277,10 @@ details.fmenu > summary span { font-weight: 400; color: var(--muted); font-size:
       editing = null; render();
     } else if (act === "cancel") { editing = null; render(); }
     else if (act === "showall") { memo.openOnly = false; save(); render(); }
+    else if (act === "closemenu") {
+      var d = b.closest("details");
+      if (d) { d.open = false; var c = d.closest(".card"); if (c && c.scrollIntoView) c.scrollIntoView({ block: "nearest" }); }
+    }
   });
   $("openOnly").addEventListener("click", function () {
     memo.openOnly = !memo.openOnly;
@@ -260,7 +291,11 @@ details.fmenu > summary span { font-weight: 400; color: var(--muted); font-size:
 
   $("list").addEventListener("toggle", function (e) {
     var d = e.target;
-    if (d.classList && d.classList.contains("fmenu")) { var k = d.getAttribute("data-k"); if (d.open) openMenus[k] = true; else delete openMenus[k]; }
+    if (d.classList && d.classList.contains("fmenu")) {
+      var k = d.getAttribute("data-k"), c = d.closest(".card");
+      if (d.open) openMenus[k] = true; else delete openMenus[k];
+      if (c) c.classList.toggle("wide", !!d.open);
+    }
   }, true);
 
   render();
