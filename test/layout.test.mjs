@@ -80,3 +80,16 @@ test("電腦版: the notes at the bottom are readable", () => {
   const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
   for (const bg of ["0b1220", "070b14", "1d3a6b"]) assert.ok(ratio(hex, bg) >= 4.5, `contrast on #${bg}`);
 });
+
+test("打電話: its text reads on the orange (at least 4.5:1)", () => {
+  const lum = (h) => {
+    const c = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((x) => (x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4));
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  };
+  const ratio = (a, b) => (Math.max(lum(a), lum(b)) + 0.05) / (Math.min(lum(a), lum(b)) + 0.05);
+  const brand = rule(base, ":root").match(/--brand: #([0-9a-f]{6})/)[1];
+  const call = rule(base, ".btns a.call");
+  assert.match(call, /background: var\(--brand\)/);
+  const ink = call.match(/(?:^|; )color: #([0-9a-f]{6})/)[1];
+  assert.ok(ratio(ink, brand) >= 4.5, `#${ink} on #${brand}: ${ratio(ink, brand).toFixed(2)}`);
+});
