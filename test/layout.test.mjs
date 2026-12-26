@@ -37,7 +37,11 @@ test("phones keep the single column", () => {
   assert.match(rule(base, ".wrap"), /max-width: 560px/);
   assert.match(rule(base, "main"), /flex-direction: column/);
   assert.match(rule(base, ".btns"), /display: flex/);
-  assert.match(rule(base, ".btns a.call"), /flex-basis: 100%/);
+  // one row on a phone: 打電話, 線上點餐 and 地圖's icon; the number and 地圖's word come back on 電腦版
+  assert.match(rule(base, ".btns a.call span"), /display: none/);
+  assert.match(rule(base, ".btns a.icon"), /flex: 0 0 48px/);
+  assert.match(rule(wide, ".btns a.call span"), /display: inline/);
+  assert.match(rule(wide, ".btns a.icon span"), /position: static/);
   assert.match(rule(base, ".foot"), /font-size: \.8rem/);
   // Nothing outside the media queries pushes the card's bottom down or turns the buttons into a grid.
   assert.doesNotMatch(base, /margin-top: auto/);
@@ -59,7 +63,13 @@ test("電腦版: cards of a row are the same height, centred when the row isn't 
   assert.match(main, /align-items: stretch/);
   assert.match(rule(wide, "main > .card"), /calc\(\(100% - 20px\) \/ 2\)/);
   assert.match(rule(three, "main > .card"), /calc\(\(100% - 40px\) \/ 3\)/);
-  assert.match(rule(wide, ".card > .mine, .card > .edit, .card > .addmine"), /margin-top: auto/);
+});
+
+test("評論、營業時間、菜單 are in one fold, closed on a phone, with the note's first sentence and the buttons outside it", () => {
+  assert.match(html, /infoOpen\(k\) \{ return k in openInfo \? openInfo\[k\] : WIDE; \}/);
+  const card = html.slice(html.indexOf("function card("), html.indexOf("function render("));
+  assert.ok(card.indexOf('class="btns"') < card.indexOf("mine(s)") && card.indexOf("mine(s)") < card.indexOf("info(s"), "buttons, 我的常點, then the fold");
+  assert.match(rule(base, "details.info > summary, details.fmenu > summary"), /min-height: 46px/);
 });
 
 test("電腦版: buttons in one pattern", () => {

@@ -54,11 +54,14 @@ h2 small { display: block; font-size: .82rem; font-weight: 400; color: var(--mut
 .hours, .note { margin: 0; font-size: .85rem; color: var(--muted); }
 .btns { display: flex; flex-wrap: wrap; gap: 8px; }
 .btns a {
-  flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 0 14px;
+  flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; padding: 0 8px;
   border-radius: 14px; background: var(--field); color: var(--ink); text-decoration: none; font-weight: 700; font-size: .95rem; text-align: center;
 }
-.btns a.call { flex-basis: 100%; background: var(--brand); color: #1a1203; font-size: 1.05rem; }   /* dark text on the orange: 7:1 (white was 2.6:1), like file-converter's amber buttons */
-.btns a.call span { font-weight: 400; opacity: .9; font-variant-numeric: tabular-nums; }
+/* A phone's card is short: 打電話, 線上點餐 and 地圖's icon on one row; the number is in the fold (電腦版 shows both words) */
+.btns a.call span { display: none; }
+.btns a.icon { flex: 0 0 48px; }
+.btns a.icon span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.btns a.call { background: var(--brand); color: #1a1203; font-size: 1.05rem; }   /* dark text on the orange: 7:1 (white was 2.6:1), like file-converter's amber buttons */
 .btns svg { width: 18px; height: 18px; flex: none; }
 /* A shop that isn't open: its buttons dimmed and its name a step quieter. The words stay at full strength: dimming the whole
    card (opacity .78 before) left its hours and 已打烊・明天 11:00 開 at about 3:1 near the top of the screen. */
@@ -91,15 +94,17 @@ h2 small { display: block; font-size: .82rem; font-weight: 400; color: var(--mut
 .rev ul.pts { margin: 0; padding-inline-start: 1.2em; color: var(--muted); }
 .rev small { color: var(--muted); font-size: .75rem; }
 .rev b { font-size: .8rem; color: var(--accent); }
-details.fmenu { border-top: 1px solid var(--line); padding-top: 4px; }
-details.fmenu > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: 46px; font-weight: 700; }
-details.fmenu > summary::-webkit-details-marker { display: none; }
+/* 評論、營業時間、菜單: all a shop's words in one fold, so three shops fit on a phone's screen; open from the start on a computer */
+.info > div { display: flex; flex-direction: column; gap: 10px; padding-bottom: 4px; }
+details.info, details.fmenu { border-top: 1px solid var(--line); padding-top: 4px; }
+details.info > summary, details.fmenu > summary { cursor: pointer; list-style: none; display: flex; align-items: center; justify-content: space-between; min-height: 46px; font-weight: 700; }
+details.info > summary::-webkit-details-marker, details.fmenu > summary::-webkit-details-marker { display: none; }
 /* The fold mark is a drawn ＋／－ line icon (stroke 2 of 24, like the buttons' icons), not the font's full-width character (same in salary-meter, currency-converter, file-converter) */
-details.fmenu > summary::after {
+details.info > summary::after, details.fmenu > summary::after {
   content: ""; flex: none; width: 18px; height: 18px; background: var(--muted);
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E") center / contain no-repeat;
 }
-details.fmenu[open] > summary::after { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E"); }
+details.info[open] > summary::after, details.fmenu[open] > summary::after { -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E"); mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E"); }
 details.fmenu > summary span { font-weight: 400; color: var(--muted); font-size: .85rem; margin-inline-start: 6px; }
 .fmenu h3 { font-size: .9rem; margin: 10px 0 2px; color: var(--accent); }
 .fmenu h3 small { font-weight: 400; color: var(--muted); margin-inline-start: 6px; }
@@ -128,7 +133,7 @@ details.fmenu > summary span { font-weight: 400; color: var(--muted); font-size:
 
 /* 電腦版 (900px and wider): one centred column, 1200px at most, shared by the title row, the cards and the notes at the bottom.
    Cards sit in rows of two (three from 1180px) that are centred when a row isn't full; cards in a row are the same height,
-   with 我的常點, the buttons and 看菜單 pushed to the bottom so the buttons line up. An opened menu takes the whole row and lays its sections out in columns.
+   and the buttons come right under the name, so they line up. An opened menu takes the whole row and lays its sections out in columns.
    Phones (narrower than 900px) keep the single column above: everything for 電腦版 is inside these media queries. */
 @media (min-width: 900px) {
   .wrap { width: 100%; max-width: 1200px; margin-left: auto; margin-right: auto; padding-left: 32px; padding-right: 32px; gap: 24px; }
@@ -140,7 +145,7 @@ details.fmenu > summary span { font-weight: 400; color: var(--muted); font-size:
   main > .empty, main > .card.wide { flex-basis: 100%; }
   .card { padding: 20px; gap: 14px; }
   h2 { font-size: 1.25rem; }
-  .top + .hours { margin-top: -6px; }
+  .top + .note { margin-top: -6px; }
   .hours, .note { font-size: .88rem; line-height: 1.55; }
   /* 評論常提到: its own block under a thin line: heading, dish tags, points, then the Google rating on its own line. */
   .rev { gap: 8px; padding-top: 14px; border-top: 1px solid var(--line); font-size: .88rem; }
@@ -150,11 +155,12 @@ details.fmenu > summary span { font-weight: 400; color: var(--muted); font-size:
   .rev ul.pts { color: #c3cee0; line-height: 1.6; }
   .rev ul.pts li + li { margin-top: 2px; }
   .rev small { font-size: .8rem; }
-  /* The bottom of every card: 我的常點, then the buttons, then 看菜單. */
-  .card > .mine, .card > .edit, .card > .addmine { margin-top: auto; }
   /* Buttons: 打電話 on its own row, the others two to a row at the same width; one left over takes the whole row. */
   .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .btns a { min-width: 0; min-height: 44px; padding: 0 10px; }
+  .btns a.call span { display: inline; font-weight: 400; opacity: .9; font-variant-numeric: tabular-nums; }
+  .btns a.icon span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+  .btns a:only-child { grid-column: 1 / -1; }
   .btns a.call { grid-column: 1 / -1; min-height: 48px; }
   .btns a.call ~ a:last-child:nth-child(even) { grid-column: 1 / -1; }
   /* A card with its menu open is a whole row wide: the buttons go on one row, 打電話 twice as wide. */
@@ -179,12 +185,12 @@ button, summary { -webkit-user-select: none; user-select: none; }
   .btns a:hover, .bar button:hover, .mine button:hover, .edit button:hover, .fmenu .shut-menu:hover { background-color: rgba(255, 255, 255, .16); }
   .btns a.call:hover { background-color: var(--brand); filter: brightness(1.15); }
   .bar button[aria-pressed="true"]:hover, .edit button.save:hover { background-color: #dfe7f7; }
-  details.fmenu > summary:hover, .addmine:hover, .empty button:hover { filter: brightness(1.15); }
+  details.info > summary:hover, details.fmenu > summary:hover, .addmine:hover, .empty button:hover { filter: brightness(1.15); }
 }
 .btns a:active, .bar button:active, .mine button:active, .edit button:active, .fmenu .shut-menu:active { background-color: rgba(255, 255, 255, .2); }
 .btns a.call:active { background-color: var(--brand); filter: brightness(1.2); }
 .bar button[aria-pressed="true"]:active, .edit button.save:active { background-color: #dfe7f7; }
-.addmine:active, .empty button:active, details.fmenu > summary:active { opacity: .7; }
+.addmine:active, .empty button:active, details.info > summary:active, details.fmenu > summary:active { opacity: .7; }
 </style>
 </head>
 <body>
@@ -230,7 +236,7 @@ button, summary { -webkit-user-select: none; user-select: none; }
   function button(cls, icon, link, extra) {
     var url = link && safeUrl(link.url);
     if (!url) return "";
-    return '<a class="' + cls + '" href="' + esc(url) + '" target="_blank" rel="noopener">' + svg(icon) + esc(link.label || extra) + "</a>";
+    return '<a class="' + cls + '" href="' + esc(url) + '" target="_blank" rel="noopener">' + svg(icon) + "<span>" + esc(link.label || extra) + "</span></a>";
   }
 
   // 我的常點: one note per shop, kept in this browser only.
@@ -250,6 +256,11 @@ button, summary { -webkit-user-select: none; user-select: none; }
         '<div><button type="button" data-act="cancel">取消</button><button type="button" class="save" data-act="save" data-k="' + esc(k) + '">存起來</button></div></div>';
     }
     if (text) return '<div class="mine"><b>我的常點</b><span>' + esc(text) + '</span><button type="button" data-act="edit" data-k="' + esc(k) + '">改</button></div>';
+    return "";
+  }
+  function addMine(s) {
+    var k = keyOf(s);
+    if (editing === k || memo.notes[k]) return "";
     return '<button type="button" class="addmine" data-act="edit" data-k="' + esc(k) + '">' + svg("plus") + '記下我常點的</button>';
   }
 
@@ -285,6 +296,22 @@ button, summary { -webkit-user-select: none; user-select: none; }
       '<button type="button" class="shut-menu" data-act="closemenu" data-k="' + esc(k) + '">收起菜單</button></details>';
   }
 
+  // 評論、營業時間、菜單: folded on a phone, open from the start on a computer; what he opened or closed survives the redraw.
+  var openInfo = {}, WIDE = matchMedia("(min-width: 900px)").matches;
+  function infoOpen(k) { return k in openInfo ? openInfo[k] : WIDE; }
+  function info(s, desc, rest) {
+    var k = keyOf(s), words = [], menu = fullMenu(s), rev = reviews(s.reviews);
+    if (rev) words.push("評論");
+    words.push("營業時間");
+    if (menu) words.push("菜單");
+    var links = (s.links || []).map(function (l) { return button("", "link", l, "連結"); }).join("");
+    return '<details class="info" data-k="' + esc(k) + '"' + (infoOpen(k) ? " open" : "") + "><summary>" + words.join("、") + "</summary><div>" +
+      (desc ? '<p class="hours">' + esc(desc) + "</p>" : "") +
+      (rest ? '<p class="note">' + esc(rest) + "</p>" : "") +
+      (s.phone ? '<p class="hours">電話 ' + esc(s.phone) + "</p>" : "") +
+      rev + addMine(s) + (links ? '<div class="btns">' + links + "</div>" : "") + menu + "</div></details>";
+  }
+
   var RANK = { open: 0, soon: 0, unknown: 1, "break": 2, closed: 3 };
 
   function statusOf(s, now) {
@@ -292,23 +319,22 @@ button, summary { -webkit-user-select: none; user-select: none; }
     catch (e) { return { st: { state: "unknown", text: "營業時間寫法有誤" }, desc: e.message }; }
   }
 
-  function card(s, info) {
-    var st = info.st, desc = info.desc;
+  function card(s, now) {
+    var st = now.st, desc = now.desc;
+    // The note's first sentence stays on the card (只收現金 …), the rest goes in the fold
+    var note = s.note || "", cut = note.indexOf("。") + 1, tip = cut ? note.slice(0, cut) : note;
+    var sub = [s.branch, s.reviews && s.reviews.rating ? s.reviews.rating + " 顆星" : ""].filter(Boolean).join("・");
     var shut = st.state === "closed" || st.state === "break";
     return '<section class="card' + (shut ? " shut" : "") + (openMenus[keyOf(s)] ? " wide" : "") + '" aria-label="' + esc(s.name) + '">' +
-      '<div class="top"><h2>' + esc(s.name) + (s.branch ? "<small>" + esc(s.branch) + "</small>" : "") + "</h2>" +
+      '<div class="top"><h2>' + esc(s.name) + (sub ? "<small>" + esc(sub) + "</small>" : "") + "</h2>" +
       '<span class="pill ' + (st.state === "open" ? "open" : st.state === "soon" ? "soon" : "") + '">' + esc(st.text) + "</span></div>" +
-      (desc ? '<p class="hours">' + esc(desc) + "</p>" : "") +
-      (s.note ? '<p class="note">' + esc(s.note) + "</p>" : "") +
-      reviews(s.reviews) +
-      mine(s) +
+      (tip ? '<p class="note">' + esc(tip) + "</p>" : "") +
       '<div class="btns">' +
         (s.phone ? '<a class="call" href="tel:' + esc(tel(s.phone)) + '">' + svg("call") + "打電話 <span>" + esc(s.phone) + "</span></a>" : "") +
         button("", "order", s.order, "線上點餐") +
         button("", "menu", s.menu, "看菜單") +
-        button("", "map", s.map && { url: s.map, label: "地圖" }) +
-        (s.links || []).map(function (l) { return button("", "link", l, "連結"); }).join("") +
-      "</div>" + fullMenu(s) + "</section>";
+        button("icon", "map", s.map && { url: s.map, label: "地圖" }) +
+      "</div>" + mine(s) + info(s, desc, note.slice(tip.length)) + "</section>";
   }
 
   function render() {
@@ -355,6 +381,7 @@ button, summary { -webkit-user-select: none; user-select: none; }
 
   $("list").addEventListener("toggle", function (e) {
     var d = e.target;
+    if (d.classList && d.classList.contains("info")) openInfo[d.getAttribute("data-k")] = d.open;
     if (d.classList && d.classList.contains("fmenu")) {
       var k = d.getAttribute("data-k"), c = d.closest(".card");
       if (d.open) openMenus[k] = true; else delete openMenus[k];
