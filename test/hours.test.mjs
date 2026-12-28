@@ -72,6 +72,7 @@ test("every shop in stores.js is complete", () => {
     }
     if (s.reviews) {
       for (const k of ["dishes", "notes"]) if (s.reviews[k]) assert.ok(s.reviews[k].every((x) => typeof x === "string" && x.length <= 30), `${s.name} reviews.${k}`);
+      if (s.reviews.date) assert.match(s.reviews.date, /^\d{4}-\d{2}-\d{2}$/, `${s.name} reviews.date`);
     }
   }
 });
