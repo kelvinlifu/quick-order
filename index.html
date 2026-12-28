@@ -267,7 +267,7 @@ button, summary { -webkit-user-select: none; user-select: none; }
   // 評論重點: short lines summarised from the shop's Google Maps reviews, with the date they were summarised.
   function reviews(r) {
     if (!r || !(r.dishes || r.notes)) return "";
-    var date = typeof REVIEWS_DATE === "string" ? REVIEWS_DATE.split("-") : null;
+    var when = r.date || (typeof REVIEWS_DATE === "string" ? REVIEWS_DATE : ""), date = when ? String(when).split("-") : null;
     return '<div class="rev"><b>評論常提到</b>' +
       (r.dishes && r.dishes.length ? '<ul class="tags">' + r.dishes.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>" : "") +
       (r.notes && r.notes.length ? '<ul class="pts">' + r.notes.map(function (d) { return "<li>" + esc(d) + "</li>"; }).join("") + "</ul>" : "") +
