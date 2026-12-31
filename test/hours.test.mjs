@@ -35,6 +35,31 @@ test("hours past midnight", () => {
   assert.equal(Hours.status("18:00-02:00", at("2026-12-22T03:00")).text, "已打烊・今天 18:00 開");
 });
 
+test("days the shop said it is closed: not open, and skipped for the next opening", () => {
+  const closed = ["2026-12-31~2027-01-01", "2027-02-04~2027-02-10"];
+  assert.equal(Hours.status("11:00-20:00", at("2026-12-30T12:00"), closed).state, "open");
+  assert.equal(Hours.status("11:00-20:00", at("2026-12-30T21:00"), closed).text, "已打烊・週六 11:00 開");
+  assert.equal(Hours.status("11:00-20:00", at("2026-12-31T12:00"), closed).text, "店休・週六 11:00 開");
+  assert.equal(Hours.status("11:00-20:00", at("2027-01-01T12:00"), closed).text, "店休・明天 11:00 開");
+  assert.equal(Hours.status("11:00-20:00", at("2027-01-02T12:00"), closed).text, "營業中・20:00 打烊");
+  // Closed for a week or more: the date, not a 週X that could be read as this week's
+  assert.equal(Hours.status("11:00-20:00", at("2027-02-04T12:00"), closed).text, "店休・2/11 11:00 開");
+  // A night span belongs to the day it starts on
+  assert.equal(Hours.status("18:00-01:00", at("2027-01-02T00:30"), ["2027-01-02"]).text, "快打烊・1:00 打烊");
+  assert.equal(Hours.status("18:00-01:00", at("2027-01-02T00:30"), ["2027-01-01"]).text, "已打烊・今天 18:00 開");
+  assert.equal(Hours.closedText(closed, at("2027-01-01T12:00")), "12/31–1/1、2/4–2/10");
+  assert.equal(Hours.closedText(closed, at("2027-01-02T00:00")), "2/4–2/10");
+  assert.equal(Hours.closedText(undefined, new Date()), "");
+});
+
+test("a national holiday is named, for the day of the span or of the next opening", () => {
+  assert.equal(Hours.status("11:00-20:00", at("2027-01-01T12:00")).holiday, "元旦");
+  assert.equal(Hours.status("11:00-20:00", at("2027-02-05T21:00")).holiday, "春節");   // next opening 2/6
+  assert.equal(Hours.status("11:00-20:00", at("2027-02-10T21:00")).holiday, undefined);  // next opening 2/11
+  assert.equal(Hours.status("18:00-01:00", at("2027-01-02T00:30")).holiday, "元旦");    // still 1/1's evening
+  assert.equal(Hours.status("11:00-20:00", at("2027-01-05T12:00")).holiday, undefined);
+});
+
 test("Taiwan time whatever the phone's time zone", () => {
   // 04:00 UTC is noon in Taiwan.
   assert.equal(Hours.status("11:00-20:00", new Date("2026-12-22T04:00:00Z")).state, "open");
@@ -61,6 +86,7 @@ test("every shop in stores.js is complete", () => {
       assert.match(l.url, /^https:\/\//, `${s.name} ${l.label}`);
       assert.ok(l.label, `${s.name} link label`);
     }
+    for (const c of s.closed ?? []) assert.match(c, /^\d{4}-\d{2}-\d{2}(~\d{4}-\d{2}-\d{2})?$/, `${s.name} closed`);
     if (s.map) assert.match(s.map, /^https:\/\//);
     if (s.fullMenu) {
       assert.ok(s.fullMenu.source, `${s.name} fullMenu.source`);
