@@ -8,6 +8,8 @@
 //           每天不同就寫 7 個字串，從週日開始：[日, 一, 二, 三, 四, 五, 六]，
 //           一天分兩段用逗號隔開，例如 "11:30-13:00, 17:30-20:00"，公休寫 "休息"。
 //           過半夜的寫法例如 "18:00-02:00"。
+//   closed  店家公告的休假日（可省略）：["2027-01-02", "2027-02-04~2027-02-10"]，一段日子用 ~ 接頭尾兩天。
+//           那幾天卡片會寫「店休」，過了不用刪。沒寫的國定假日，卡片會提醒可能沒開。
 //   order   線上點餐：{ url: "網址", label: "按鈕上的字" }，沒有就整行拿掉
 //   menu    看菜單：{ url: "網址", label: "按鈕上的字" }，沒有就整行拿掉
 //   map     Google 地圖網址（可省略）
@@ -57,6 +59,7 @@ var STORES = [
     branch: "新竹金山店",
     phone: "03-668-6116",
     hours: "11:00-20:00",
+    closed: ["2026-12-31~2027-01-01"],   // Google 地圖上店家設的特別營業時間，1/1 查
     order: { url: "https://shop.ichefpos.com/store/Am3Xy_3p/ordering", label: "線上點餐" },
     map: "https://www.google.com/maps/search/?api=1&query=C%E2%80%99FINE%20%E8%88%92%E9%A3%AF%E5%81%A5%E5%BA%B7%E9%A4%90%E7%9B%92%E6%96%B0%E7%AB%B9%E9%87%91%E5%B1%B1%E5%BA%97&query_place_id=ChIJZetmegA3aDQRZx7wc0wxkAw",
     links: [{ url: "https://line.me/R/ti/p/@622anymx", label: "LINE 官方帳號" }],
@@ -80,6 +83,7 @@ var STORES = [
   {
     name: "東枝小館",
     phone: "0987-904-536",
+    closed: ["2026-12-31", "2027-01-02"],   // Google 地圖上店家設的特別營業時間，1/1 查
     hours: ["11:30-13:00, 17:30-20:00", "11:30-13:00, 17:30-20:00", "11:30-13:00, 17:30-20:00", "11:30-13:00, 17:30-20:00",
             "11:30-13:00, 17:30-20:00", "11:30-13:00, 17:30-20:00", "休息"],
     map: "https://www.google.com/maps/search/?api=1&query=%E6%9D%B1%E6%9E%9D%E5%B0%8F%E9%A4%A8&query_place_id=ChIJ5az0Wy42aDQRc9yc5Moa6f8",
